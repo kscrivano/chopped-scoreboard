@@ -523,7 +523,7 @@
       document.getElementById("sim-loading").hidden = true;
 
       window.location.href =
-        "https://www.youtube.com/watch?v=dQw4w9WgXc";
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
     }, 5500);
   });
 })();
