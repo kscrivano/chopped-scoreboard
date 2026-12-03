@@ -2,7 +2,7 @@
 (() => {
   // https://chopped-ii-default-rtdb.firebaseio.com
 
-  const DATABASE = "YOUR_FIREBASE_DATABASE_URL";
+  const DATABASE = "https://chopped-ii-default-rtdb.firebaseio.com";
 
   // Add newly eliminated managers here each week.
   const fallen = [
