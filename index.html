@@ -63,9 +63,18 @@ function gameInfo(item) {
     const phase = half ? 'HT' : period > 4 ? 'OT' : period > 0 ? 'Q' + period : '';
     return {label: ['LIVE', phase].filter(Boolean).join(' · ') + matchup, state:'in'};
   }
-  const kickoff = new Date(event?.date || game?.date || NaN);
+ 
   if (state === 'pre' || (!state && ['pre_game','scheduled','pregame','pre'].includes(fallback))) {
-    const label = Number.isFinite(+kickoff) ? kickoffFormat.format(kickoff) : 'Kickoff TBD';
+    const date = event?.date || game?.date || row?.date || '';
+    let label = 'Kickoff TBD';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      // Sleeper supplies the NFL calendar day without a kickoff time.
+      const day = new Date(date + 'T12:00:00Z');
+      if (Number.isFinite(+day)) label = day.toLocaleDateString('en-US', {weekday:'short', timeZone:'UTC'}) + ' · Time TBD';
+    } else if (/(Z|[+-]\d{2}:?\d{2})$/i.test(date)) {
+      const kickoff = new Date(date);
+      if (Number.isFinite(+kickoff)) label = kickoffFormat.format(kickoff);
+    }
     return {label:label + matchup, state:'pre'};
   }
   return {label:'Game status unavailable' + matchup, state:'unknown'};
@@ -129,11 +138,7 @@ function projectionFor(p){
 }
 async function loadProjections(season,leg,settings){
  projections={};games={};clockGames={};scoring=settings||{};projectionReady=false;
- // Limit ESPN's calendar query to the selected leg, including Monday night.
- const legStart = Date.UTC(2026,11,8) + (leg - 14) * 604800000;
- const day = stamp => new Date(stamp).toISOString().slice(0,10).replace(/-/g,'');
- const dates = Number(season) === 2026 ? day(legStart)+'-'+day(legStart+6*86400000) : season;
- const [pr,ga,es]=await Promise.allSettled([get(`https://api.sleeper.com/projections/nfl/${season}/${leg}?season_type=regular&grouping=week`),get(`https://api.sleeper.com/schedule/nfl/regular/${season}`),get(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${dates}&seasontype=2&week=${leg}&limit=100`)]);
+ const [pr,ga,es]=await Promise.allSettled([get(`https://api.sleeper.com/projections/nfl/${season}/${leg}?season_type=regular&grouping=week`),get(`https://api.sleeper.com/schedule/nfl/regular/${season}`),get(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${season}&seasontype=2&week=${leg}&limit=100`)]);
  if(pr.status==='fulfilled'&&Array.isArray(pr.value)&&pr.value.length){for(const p of pr.value)if(p.player_id!=null)projections[String(p.player_id)]=p;projectionReady=true;}
  if(ga.status==='fulfilled'&&Array.isArray(ga.value))for(const g of ga.value)if(g.game_id!=null)games[String(g.game_id)]=g;
  if(es.status==='fulfilled'&&Array.isArray(es.value?.events))for(const e of es.value.events){if(Number(e.week?.number??es.value.week?.number)!==Number(leg))continue;const c=e.competitions?.[0],teams=c?.competitors?.map(x=>teamKey(x.team?.abbreviation));if(teams?.length!==2)continue;for(let i=0;i<2;i++)clockGames[teams[i]]={opponent:teams[1-i],away:c.competitors[i].homeAway==='away',date:c.date||e.date,status:c.status||e.status};}
