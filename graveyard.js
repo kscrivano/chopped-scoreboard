@@ -1,28 +1,183 @@
 (() => {
-  const DATABASE = 'https://chopped-ii-default-rtdb.firebaseio.com';
-  const ROOT = 'graveyard_v2';
-  const FIRST_LEG = 13, FIRST_MONDAY = Date.UTC(2026,10,30,8);
-  const fallen = [
-    {id:'shane',name:'SHANE',born:'NOV 22, 2026',died:'NOV 23, 2026',epitaph:'Taken too soon.'},
-    {id:'austin',name:'AUSTIN',born:'NOV 22, 2026',died:'NOV 30, 2026',epitaph:'Left no money behind.'},
-    {id:'nathan',name:'NATHAN',born:'NOV 22, 2026',died:'DEC 7, 2026',epitaph:'His players made it to Leg 14.'}
-  ];
-  const host=document.getElementById('chopped-extras'); if(!host)return;
-  const style=document.createElement('style');style.textContent=`
-  #chopped-extras{margin:40px auto}.gy{background:#202922;color:#eee9db;border-radius:16px;padding:24px 12px;text-align:center}.gy h2{font:700 24px Georgia,serif;letter-spacing:2px;margin:0 0 8px}.gy p{color:#b9c1ae;font-size:13px}.gy-wallet{margin:18px auto;padding:14px;border:1px solid #56634e;border-radius:10px;max-width:360px}.gy-wallet strong{font-size:24px}.gy-tokens{display:flex;gap:5px;margin:10px auto;max-width:220px}.gy-tokens i{flex:1;height:10px;border-radius:3px;background:#535b4c}.gy-tokens i.on{background:#dab65f}.gy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;max-width:760px;margin:20px auto}.gy-card{min-width:0}.gy-scene{height:280px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(#203a49,#82917a 75%,#415239 75%);isolation:isolate}.gy-moon{position:absolute;right:12%;top:9%;width:35px;height:35px;border-radius:50%;background:#f8efc8;box-shadow:0 0 24px #fff3a966;transition:opacity .5s}.gy-stone{position:absolute;left:12%;right:12%;bottom:32px;min-height:190px;padding:24px 5px 12px;border-radius:85px 85px 6px 6px;background:linear-gradient(135deg,#b4b8ae,#777f74);border:3px solid #b8bcb0;box-shadow:inset 0 0 0 4px #7e8578,5px 7px 12px #0006;color:#30392f;font-family:Georgia,serif;transition:filter .5s}.gy-cross{font-size:28px}.gy-rip{font-size:11px;letter-spacing:3px}.gy-name{font-size:clamp(17px,4vw,25px);font-weight:bold;margin:9px 0}.gy-dates{font-size:10px;line-height:1.5}.gy-epitaph{font-size:11px;font-style:italic;margin:10px 0}.gy-cloud{position:absolute;top:-22px;left:-10%;width:120%;height:65px;background:radial-gradient(ellipse at 18% 65%,#55564b 0 30%,transparent 32%),radial-gradient(ellipse at 50% 40%,#42473d 0 49%,transparent 51%),radial-gradient(ellipse at 82% 65%,#55564b 0 30%,transparent 32%);z-index:5;transition:opacity .5s}.gy-rain{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}.gy-drop{position:absolute;top:-25px;width:2px;height:20px;background:linear-gradient(transparent,#f8dc43);border-radius:3px;animation:gyFall linear infinite;opacity:.85}@keyframes gyFall{to{transform:translate(-35px,320px)}}.gy-puddle{position:absolute;bottom:7px;left:8%;right:8%;height:15px;border-radius:50%;background:#bca62c;box-shadow:0 0 8px #d3bb36;transition:opacity .5s;z-index:2}.gy-bed{position:absolute;left:0;right:0;bottom:10px;height:52px;z-index:3}.gy-flower{position:absolute;font-size:23px;transition:filter .6s,transform .6s;filter:drop-shadow(1px 2px 2px #0006)}.gy-flower.dead{filter:grayscale(.8) sepia(.8);transform:rotate(80deg)}.gy-counts{display:flex;justify-content:space-around;gap:5px;margin:12px 0;font-size:12px}.gy-counts b{display:block;font-size:20px}.gy-good{color:#c2e2a9}.gy-bad{color:#f1d65c}.gy-action{display:block;width:100%;margin:6px 0;padding:10px 3px;background:#354637;border:1px solid #687760;color:#eee9db;font:inherit;font-size:12px;border-radius:8px;cursor:pointer}.gy-action.bad{background:#514c2c;border-color:#83733a}.gy-action:disabled{opacity:.45;cursor:default}.gy-condition{min-height:32px;font-size:12px;color:#d5d0bd;margin:8px 0}.gy-status{min-height:18px;font-size:12px;color:#dfc982}.gy-footer{border-top:1px solid #56634e;padding-top:12px;color:#b9c1ae;font-size:12px}.gy-sim{margin-top:24px;background:#f4f1e9;border:1px solid #d6d1c5;border-radius:14px;padding:24px;color:#272b27;text-align:left}.gy-sim h2{font-size:20px;margin:0}.gy-sim p{font-size:14px;line-height:1.6}.gy-sim button{width:100%;background:#303b33;color:white;font-weight:bold;padding:14px}.gy-progress{height:6px;border-radius:10px;background:#dcded7;overflow:hidden;margin-top:15px}.gy-progress i{display:block;height:100%;width:0;background:#526d50;transition:width .7s}.gy-sim small{display:block;text-align:center;margin-top:12px}@media(prefers-reduced-motion:reduce){.gy-drop{animation:none;top:35%} .gy *{transition:none!important}}
-  `;document.head.appendChild(style);
-  host.innerHTML=`<section class="gy"><h2>THE CHOPPED II GRAVEYARD</h2><p>Gone, but not necessarily missed.</p><div class="gy-wallet"><strong id="gy-left">10 / 10</strong><div id="gy-leg"></div><div class="gy-tokens" id="gy-tokens"></div><small style="color:#c8c9b9">One token per tribute. Spend them wisely.</small></div><div class="gy-grid">${fallen.map(p=>`<article class="gy-card" id="gy-${p.id}"><div class="gy-scene"><div class="gy-moon"></div><div class="gy-stone"><div class="gy-cross">✝</div><div class="gy-rip">R.I.P.</div><div class="gy-name">${p.name}</div><div class="gy-dates">${p.born}<br>—<br>${p.died}</div><div class="gy-epitaph">${p.epitaph}</div></div><div class="gy-puddle"></div><div class="gy-bed"></div><div class="gy-cloud"></div><div class="gy-rain"></div></div><div class="gy-condition">Awaiting tributes</div><div class="gy-counts"><span class="gy-good"><b class="gy-r">—</b>Respects</span><span class="gy-bad"><b class="gy-d">—</b>Disrespects</span></div><button class="gy-action" data-id="${p.id}" data-kind="respect" disabled>🌹 Pay respects</button><button class="gy-action bad" data-id="${p.id}" data-kind="disrespect" disabled>☔ Pay disrespects</button></article>`).join('')}</div><div class="gy-status" role="status"></div><div class="gy-footer">${9-fallen.length} alive · ${fallen.length} departed</div></section><section class="gy-sim"><h2>📊 Chopped II Season Simulator</h2><small style="text-align:left">Advanced predictive analytics</small><p>Using current rosters, remaining captain eligibility and player projections, simulate 10,000 possible season outcomes to determine your championship odds.</p><button id="gy-sim-btn">Simulate Rest of Season</button><div id="gy-sim-loading" hidden><div class="gy-progress"><i></i></div><small id="gy-sim-status"></small></div><small>Powered by Chopped Intelligence™</small></section>`;
-  // Voting week is independent of the scoreboard's historical leg selector.
-  const currentLeg=()=>Math.max(FIRST_LEG,FIRST_LEG+Math.floor((Date.now()-FIRST_MONDAY)/604800000));
-  const key=()=>`chopped-graveyard-v2-spent-${currentLeg()}`;
-  let memory={}, counts={}, busy=false, ready=false, loading=false;
-  function spent(){try{return Math.min(10,Math.max(0,Number(localStorage.getItem(key()))||0))}catch{return memory[key()]||0}}
-  function setSpent(k,n){memory[k]=n;try{localStorage.setItem(k,String(n))}catch{}}
-  const status=t=>host.querySelector('.gy-status').textContent=t;
-  function wallet(){const left=10-spent();host.querySelector('#gy-left').textContent=`${left} / 10`;host.querySelector('#gy-leg').textContent=`Leg ${currentLeg()} · tokens remaining`;host.querySelector('#gy-tokens').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<left?'on':''}"></i>`).join('');host.querySelectorAll('.gy-action').forEach(b=>b.disabled=busy||!ready||left<=0)}
-  function render(){fallen.forEach(p=>{const card=host.querySelector('#gy-'+p.id), r=Math.max(0,Number(counts[p.id]?.respect)||0),d=Math.max(0,Number(counts[p.id]?.disrespect)||0),ratio=d/Math.max(1,r+d),intensity=ratio*Math.min(1,d/8);card.querySelector('.gy-r').textContent=r.toLocaleString();card.querySelector('.gy-d').textContent=d.toLocaleString();card.querySelector('.gy-moon').style.opacity=1-intensity*.9;card.querySelector('.gy-cloud').style.opacity=intensity;card.querySelector('.gy-puddle').style.opacity=Math.max(0,intensity-.15);card.querySelector('.gy-stone').style.filter=`sepia(${intensity*.65}) brightness(${1-intensity*.17})`;const n=Math.min(32,r),dead=Math.min(n,Math.round(n*ratio));card.querySelector('.gy-bed').innerHTML=Array.from({length:n},(_,i)=>`<span class="gy-flower ${i<dead?'dead':''}" style="left:${(i*37+3)%87}%;bottom:${(i*7)%30}px">${i<dead?'🥀':['🌹','🌷','🌼','🌸'][i%4]}</span>`).join('');const rain=card.querySelector('.gy-rain'),drops=d?Math.max(2,Math.round(intensity*42)):0;if(rain.children.length!==drops)rain.innerHTML=Array.from({length:drops},(_,i)=>`<i class="gy-drop" style="left:${(i*67+11)%110}%;animation-duration:${.55+(i%7)*.075}s;animation-delay:-${(i*13%100)/100}s"></i>`).join('');card.querySelector('.gy-condition').textContent=!r&&!d?'Awaiting tributes':!d?'Resting in peace':ratio<.25?'Occasional yellow showers':ratio<.5?'Flowers under threat':ratio<.75?'Resting in piss':'Environmental disaster'});wallet()}
-  async function load(){if(busy||loading)return;loading=true;try{const res=await fetch(`${DATABASE}/${ROOT}.json`,{cache:'no-store'});if(!res.ok)throw Error('Database '+res.status);counts=(await res.json())||{};ready=true;status('');render()}catch(e){ready=false;status('Tributes unavailable — check Firebase permissions.');console.error(e);wallet()}finally{loading=false}}
-  host.querySelectorAll('.gy-action').forEach(b=>b.onclick=async()=>{if(busy||loading||!ready||spent()>=10)return;busy=true;const k=key(),prior=spent(),id=b.dataset.id,kind=b.dataset.kind;setSpent(k,prior+1);wallet();try{const res=await fetch(`${DATABASE}/${ROOT}/${id}/${kind}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{increment:1}})});if(!res.ok)throw Error('Vote '+res.status);const value=await res.json();(counts[id]??={})[kind]=Number(value)||0;status(kind==='respect'?'A flower has been laid.':'A yellow shower has been summoned.');render()}catch(e){setSpent(k,prior);status('Tribute failed. Token returned.');console.error(e)}finally{busy=false;wallet()}});
-  window.addEventListener('storage',wallet);load();setInterval(load,15000);setInterval(wallet,30000);
-  host.querySelector('#gy-sim-btn').onclick=function(){const b=this;b.disabled=true;b.textContent='Simulation in progress...';host.querySelector('#gy-sim-loading').hidden=false;['Analyzing remaining rosters...','Evaluating captain eligibility...','Calculating elimination probabilities...','Running 10,000 simulations...','Generating championship forecast...'].forEach((s,i)=>setTimeout(()=>{host.querySelector('#gy-sim-status').textContent=s;host.querySelector('.gy-progress i').style.width=`${(i+1)*20}%`},i*1000));setTimeout(()=>{b.disabled=false;b.textContent='Simulate Rest of Season';host.querySelector('#gy-sim-loading').hidden=true;location.href='https://www.youtube.com/watch?v=dQw4w9WgXcQ'},5500)};
+  const host = document.getElementById('chopped-extras');
+  if (!host) return;
+  const db = 'https://chopped-ii-default-rtdb.firebaseio.com/graveyard_v2/arcade_v1';
+  const memory = {
+    get(key) { try { return localStorage.getItem('respects.' + key) || ''; } catch { return ''; } },
+    set(key, value) { try { localStorage.setItem('respects.' + key, value); } catch {} }
+  };
+  const css = document.createElement('style');
+  css.textContent = `
+    #chopped-extras{margin:32px auto;color:#eee9d8}
+    .memorial{background:#25382e;border-radius:14px;overflow:hidden;border:1px solid #405546}
+    .memorial header{padding:16px 20px;border:0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .memorial h2{font:italic bold clamp(25px,5vw,38px)/1.1 Georgia,serif;margin:0;color:#fff6df}
+    .memorial canvas{display:block;width:100%;height:clamp(245px,42vw,375px);touch-action:manipulation}
+    .memorial canvas.active{cursor:crosshair}.memorial canvas:focus-visible{outline:3px solid #e0b35f;outline-offset:-4px}
+    .memorial .foot{padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .memorial button{background:#f3dfb3;color:#25382e;font-weight:750}
+    .memorial .hud{font-size:13px;text-align:right}.shells{display:flex;justify-content:flex-end;gap:3px;margin-top:5px}
+    .shells i{width:5px;height:10px;background:#dc9168;border-bottom:3px solid #e4c483;border-radius:2px}.shells i.spent{opacity:.2}
+    .memorial .results{padding:0 18px 18px}.memorial h3{font-family:Georgia,serif;margin:10px 0}
+    .memorial ol{margin:8px 0;padding:0;list-style:none}.memorial li{display:flex;gap:12px;padding:6px;border-bottom:1px solid #536454}
+    .memorial li strong{margin-left:auto}.memorial .mine{background:#415545;color:#ffe1a1}
+    .memorial form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.memorial input{max-width:12em}
+    .memorial [hidden]{display:none!important}
+  `;
+  document.head.append(css);
+  host.innerHTML = `<section class="memorial"><header><h2>Pay respects</h2><div class="hud" hidden><span></span><div class="shells" aria-hidden="true"></div></div></header>
+    <canvas aria-label="Memorial field with gravestones for Shane, Austin and Nathan"></canvas>
+    <div class="foot"><button type="button" class="start">Pay respects</button><span class="message" role="status"></span></div>
+    <section class="results" hidden><h3>League leaderboard</h3><form hidden><label>Name <input required maxlength="24" autocomplete="nickname"></label><button>Save score</button></form>
+    <div class="notice" role="status"></div><ol></ol></section></section>`;
+  const el = s => host.querySelector(s);
+  const canvas = el('canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const names = ['Shane', 'Austin', 'Nathan'];
+  let mode = 'idle', shells = 10, score = 0, damage = [0,0,0], birds = [], effects = [];
+  let width = 680, height = 300, elapsed = 0, waveAt = 0, last = 0, frame = 0, sound;
+  let round = 0, handle = memory.get('name'), keyboard = false, aim = {x:0,y:0};
+  let entries = {}, pendingSave = false;
+  const form = el('form'), input = el('input');
+  function tone(freq, end, duration, delay = 0, type = 'triangle', volume = .055) {
+    if (!sound || sound.state !== 'running') return;
+    const osc = sound.createOscillator(), gain = sound.createGain(), t = sound.currentTime + delay;
+    osc.type = type; osc.frequency.setValueAtTime(freq,t); osc.frequency.exponentialRampToValueAtTime(end,t+duration);
+    gain.gain.setValueAtTime(volume,t); gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+    osc.connect(gain); gain.connect(sound.destination); osc.start(t); osc.stop(t+duration);
+  }
+  const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+  function polygon(points,color) {
+    ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
+  }
+  function stone(i) {
+    const w = Math.min(76,width*.19), h = 52;
+    return {x:width*(.23+i*.27),y:height*.86,w,h};
+  }
+  function drawStone(i) {
+    const {x,y,w,h}=stone(i);
+    ctx.save();ctx.translate(x,y);if(damage[i]>=3)ctx.rotate(i===1?-.15:.15);
+    rect(-w*.56,-5,w*1.12,8,'#505e50');
+    polygon([[-w/2,0],[-w/2,-h+10],[-w/2+10,-h],[w/2-10,-h],[w/2,-h+10],[w/2,0]],'#a7a998');
+    rect(-w/2,-h+12,3,h-12,'#c3c4ae');rect(w/2-4,-h+12,4,h-12,'#798677');
+    ctx.textAlign='center';ctx.fillStyle='#394b41';ctx.font='10px Georgia';ctx.fillText('R.I.P.',0,-32);
+    ctx.font='bold 12px Georgia';ctx.fillText(names[i].toUpperCase(),0,-15);
+    if(damage[i])polygon([[w/2-11,-h+4],[w/2,-h+8],[w/2,-h+18],[w/2-8,-h+14]],'#526756');
+    if(damage[i]>=2){ctx.strokeStyle='#4e5b50';ctx.beginPath();ctx.moveTo(w/2-8,-h+12);ctx.lineTo(w/2-19,-32);ctx.lineTo(w/2-13,-27);ctx.lineTo(w/2-21,-18);ctx.stroke()}
+    ctx.restore();
+  }
+  function drawBird(b) {
+    const y = birdY(b), flap = Math.sin(elapsed*12+b.phase)>0 ? -9 : 6;
+    ctx.save();ctx.translate(b.x,y);ctx.scale(b.dir,1);
+    polygon([[-12,-2],[-6,0],[-2,-2],[7,-2],[8,2],[3,5],[-5,4]],'#483d32');
+    polygon([[-5,0],[0,flap],[5,flap+2],[3,2]],'#816245');
+    rect(4,-6,7,7,'#244d40');rect(9,-3,5,2,'#dda655');rect(8,-5,1.5,1.5,'#fff1c4');ctx.restore();
+  }
+  function draw() {
+    const sky=ctx.createLinearGradient(0,0,0,height);sky.addColorStop(0,'#82999e');sky.addColorStop(.72,'#e9cf99');sky.addColorStop(1,'#b7af80');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+    ctx.fillStyle='#efe0ad';ctx.beginPath();ctx.arc(width*.81,height*.27,19,0,2*Math.PI);ctx.fill();
+    for(let layer=0;layer<2;layer++){const line=[[0,height]];for(let x=-5;x<=width+6;x+=5)line.push([x,height*(.58+layer*.09)+Math.sin(x/67+layer*3)*10+Math.cos(x/31)*3]);line.push([width,height]);polygon(line,layer?'#788b73':'#99a592')}
+    for(let i=0;i<22;i++){const x=width*i/21,y=height*.71,h=14+(i*17%29);if(i%8<4)polygon([[x-h*.35,y],[x,y-h],[x+h*.35,y]],'#667c68')}
+    rect(0,height*.71,width,height*.29,'#87956b');
+    for(let i=0;i<85;i++){let x=(i*137.7)%width,y=height*(.73+((i*47)%26)/100);rect(x,y,3+i%5,1,'#71825f')}
+    names.forEach((_,i)=>drawStone(i));birds.forEach(drawBird);
+    for(const e of effects){const age=elapsed-e.t;ctx.globalAlpha=Math.max(0,1-age/.55);ctx.strokeStyle='#fff2cc';ctx.beginPath();ctx.arc(e.x,e.y,9+age*55,0,Math.PI*2);ctx.stroke();
+      if(e.hits){ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('×'+e.hits,e.x,e.y-13-age*20)}}
+    ctx.globalAlpha=1;
+    if(keyboard&&mode==='play'){ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(aim.x,aim.y,14,0,Math.PI*2);ctx.stroke()}
+  }
+  function resize() {
+    const box=canvas.getBoundingClientRect(), ratio=Math.min(2,window.devicePixelRatio||1);
+    const oldWidth=width,oldHeight=height;width=box.width||680;height=box.height||300;
+    for(const b of birds){b.x*=width/oldWidth;b.y*=height/oldHeight;b.v*=width/oldWidth}
+    canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();
+  }
+  function wave(first=false) {
+    const lane=height*(.18+Math.random()*.31), speed=width*(.16+Math.random()*.04);
+    for(const dir of [1,-1])for(let i=0;i<3;i++){
+      const offset=(first?width*.18:0)-i*22;
+      birds.push({x:dir===1?offset:width-offset,y:lane+(i-1)*9+(dir===1?0:5),dir,v:speed,phase:Math.random()*Math.PI*2});
+    }
+  }
+  const birdY=b=>b.y+Math.sin(elapsed*3+b.phase)*5;
+  function animate(now) {
+    const dt=last?Math.min((now-last)/1000,.05):0;last=now;elapsed+=dt;
+    if(mode==='play'){
+      if(elapsed>=waveAt){wave();waveAt=elapsed+2.3}
+      birds.forEach(b=>b.x+=b.dir*b.v*dt);birds=birds.filter(b=>b.dir===1?b.x<width+65:b.x>-65);
+    }
+    effects=effects.filter(e=>elapsed-e.t<.55);draw();
+    if(mode==='play'||effects.length)frame=requestAnimationFrame(animate);
+  }
+  function hud() {
+    el('.hud span').textContent=score+' bird'+(score===1?'':'s')+' · '+shells+' shots left';
+    el('.shells').innerHTML=Array.from({length:10},(_,i)=>i<shells?'<i></i>':'<i class="spent"></i>').join('');
+  }
+  async function start() {
+    if(mode==='play'||pendingSave)return;
+    mode='play';round++;shells=10;score=0;damage=[0,0,0];birds=[];effects=[];elapsed=0;last=0;keyboard=false;waveAt=2.3;
+    aim={x:width/2,y:height*.35};el('.results').hidden=true;el('.start').hidden=true;el('.hud').hidden=false;hud();
+    canvas.tabIndex=0;canvas.classList.add('active');canvas.focus({preventScroll:true});
+    canvas.setAttribute('aria-label','Tap the birds or use arrow keys to aim and Space to fire.');
+    el('.message').textContent='Tap the birds. Time your shot to hit a flock.';
+    wave(true);cancelAnimationFrame(frame);frame=requestAnimationFrame(animate);
+    try{sound ||= new (window.AudioContext||window.webkitAudioContext)();await sound.resume();
+      for(let i=0;i<7;i++)tone(160,48,.075,i*.055,'triangle');tone(520,210,.16,.41,'sawtooth',.026);
+    }catch{}
+  }
+  function fire(x,y) {
+    if(mode!=='play')return;
+    const before=birds.length;birds=birds.filter(b=>Math.hypot(b.x-x,birdY(b)-y)>24);
+    const hits=before-birds.length;score+=hits;shells--;
+    names.forEach((_,i)=>{const s=stone(i);if(Math.abs(x-s.x)<=s.w/2 && y>=s.y-s.h && y<=s.y+3)damage[i]=Math.min(3,damage[i]+1)});
+    effects.push({x,y,t:elapsed,hits});tone(105,32,.1);hud();draw();
+    if(shells===0)finish();
+  }
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const b=canvas.getBoundingClientRect();keyboard=false;fire(e.clientX-b.left,e.clientY-b.top)});
+  canvas.addEventListener('keydown',e=>{if(mode!=='play')return;const arrows={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
+    if(arrows[e.key]){e.preventDefault();keyboard=true;const [dx,dy]=arrows[e.key];aim.x=Math.max(0,Math.min(width,aim.x+dx));aim.y=Math.max(0,Math.min(height,aim.y+dy))}
+    else if(e.code==='Space'||e.key==='Enter'){e.preventDefault();if(!e.repeat)fire(aim.x,aim.y)}});
+  const nameKey=n=>Array.from(new TextEncoder().encode(n.trim().toLowerCase()),b=>b.toString(16).padStart(2,'0')).join('');
+  function list() {
+    const ol=el('ol');ol.replaceChildren();
+    const rows=Object.entries(entries).filter(([,v])=>v && typeof v.name==='string' && Number.isInteger(v.score)).sort((a,b)=>b[1].score-a[1].score||a[1].name.localeCompare(b[1].name));
+    rows.forEach(([key,v],i)=>{const li=document.createElement('li'),points=document.createElement('strong');
+      if(key===nameKey(handle))li.className='mine';li.append((i+1)+'. '+v.name);points.textContent=String(v.score);li.append(points);ol.append(li)});
+  }
+  async function loadBoard(token) {
+    const r=await fetch(db+'.json',{cache:'no-store'});if(!r.ok)throw Error();
+    const data=await r.json();if(token===round){entries=data||{};list()}
+  }
+  async function save(name) {
+    if(pendingSave||!name)return;
+    pendingSave=true;form.querySelector('button').disabled=true;el('.start').disabled=true;
+    const key=nameKey(name),url=db+'/'+key+'.json',token=round;
+    const best=Math.max(score, Number(memory.get('best.'+key)) || 0);
+    memory.set('best.'+key,String(best));handle=name;memory.set('name',name);
+    try{
+      // Preserve the higher score even if two devices finish together.
+      let stored=false;
+      for(let i=0;i<4&&!stored;i++){
+        const r=await fetch(url,{cache:'no-store',headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw Error();
+        const prior=await r.json();if(prior && prior.score>=best){entries[key]=prior;stored=true;break}
+        const tag=r.headers.get('ETag');if(!tag)throw Error();
+        const entry={name,score:best};const w=await fetch(url,{method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify(entry)});
+        if(w.status===412)continue;if(!w.ok)throw Error();entries[key]=entry;stored=true;
+      }
+      if(!stored)throw Error();form.hidden=true;list();el('.notice').textContent='Personal best: '+entries[key].score;
+      try{await loadBoard(token)}catch{el('.notice').textContent+=' · Leaderboard refresh unavailable.'}
+    }catch{form.hidden=false;input.value=name;el('.notice').textContent='Best on this device: '+best+' · League score sync unavailable. Retry to publish.'}
+    finally{pendingSave=false;form.querySelector('button').disabled=false;el('.start').disabled=false}
+  }
+  function finish() {
+    mode='done';birds=[];canvas.classList.remove('active');canvas.tabIndex=-1;
+    el('.message').textContent='You paid your respects. '+score+(score===1?' bird was':' birds were')+' harmed.';
+    el('.start').textContent='Pay respects again';el('.start').hidden=false;el('.results').hidden=false;
+    el('.notice').textContent='';form.hidden=Boolean(handle);const token=round;list();
+    if(handle)save(handle);else loadBoard(token).catch(()=>{if(token===round)el('.notice').textContent='Leaderboard unavailable.'});
+  }
+  form.onsubmit=e=>{e.preventDefault();const n=input.value.trim();if(n)save(n);else input.focus()};
+  el('.start').onclick=start;
+  new ResizeObserver(resize).observe(canvas);resize();
 })();
