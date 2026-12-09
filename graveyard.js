@@ -4,7 +4,8 @@
   const FIRST_LEG = 13, FIRST_MONDAY = Date.UTC(2026,10,30,8);
   const fallen = [
     {id:'shane',name:'SHANE',born:'NOV 22, 2026',died:'NOV 23, 2026',epitaph:'Taken too soon.'},
-    {id:'austin',name:'AUSTIN',born:'NOV 22, 2026',died:'NOV 30, 2026',epitaph:'Left no money behind.'}
+    {id:'austin',name:'AUSTIN',born:'NOV 22, 2026',died:'NOV 30, 2026',epitaph:'Left no money behind.'},
+    {id:'nathan',name:'NATHAN',born:'NOV 22, 2026',died:'DEC 7, 2026',epitaph:'His players made it to Leg 14.'}
   ];
   const host=document.getElementById('chopped-extras'); if(!host)return;
   const style=document.createElement('style');style.textContent=`
