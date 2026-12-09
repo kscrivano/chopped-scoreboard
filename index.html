@@ -42,7 +42,7 @@ function scoreTackles(raw, pos, stats, enabled){const amount=Number(stats?.idp_t
 let projections={},games={},scoring={},projectionReady=false,clockGames={};
 const teamKey=t=>({JAC:'JAX',WSH:'WAS',WAS:'WAS',LA:'LAR',OAK:'LV',SD:'LAC'}[String(t||'').toUpperCase()]||String(t||'').toUpperCase());
 const kickoffFormat = new Intl.DateTimeFormat('en-US', {
-  weekday:'short', hour:'numeric', minute:'2-digit', timeZoneName:'short'
+  weekday:'short', hour:'numeric', minute:'2-digit', timeZone:'America/Los_Angeles', timeZoneName:'short'
 });
 function gameInfo(item) {
   if (saved) return {label:'Final', state:'post'};
