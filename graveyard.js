@@ -46,7 +46,8 @@
   const detail=(title,html)=>'<details><summary>'+title+'</summary>'+html+'</details>';
   const sum=a=>a.reduce((s,x)=>s+x,0);
   const num=x=>x==null?'—':x.toFixed(2);
-  const rateText=x=>x==null?'—':x===0?'0.00':String(+x.toPrecision(4));
+  const rateText=x=>x==null?'—':x.toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const costPerPoint=(cost,pts)=>cost>0&&pts>0?cost/pts:null;
   const money=x=>'$'+x.toLocaleString('en-US');
   const base='https://api.sleeper.app/v1/league/'+league;
   const cached=new Map();
@@ -103,7 +104,7 @@
       const all=await once('https://api.sleeper.app/v1/players/nfl').catch(()=>({}));
       for(const id of ids)if(all[id]?.full_name&&!byId[id])byId[id]={name:all[id].full_name,pos:all[id].position};
     }
-    let html='<h2 style="margin-top:30px">Inheritance tracker</h2><p>Completed pickups since Week 11. Only starter points for the buyer count, including eligible WR tackles and excluding captain bonuses. Ranked by points per FAAB dollar. The last column shows the same return per $1,000. Weeks start Tuesday at midnight Pacific.</p>';
+    let html='<h2 style="margin-top:30px">Inheritance tracker</h2><p>Completed pickups since Week 11. Only starter points for the buyer count, including eligible WR tackles and excluding captain bonuses. Lowest FAAB cost per point ranks first. Weeks start Tuesday at midnight Pacific.</p>';
     try{
       const tx=(await Promise.all([10,...weeks,now].filter((w,i,a)=>a.indexOf(w)===i).map(async w=>{
         const list=await get(base+'/transactions/'+w);
@@ -137,22 +138,22 @@
           const team=round.teams.find(t=>t.r===b.r);
           if(team?.ids.includes(b.id)){b.starts++;b.pts+=team.points[b.id]??0}
         }
-        b.rate=b.cost>0&&b.starts?b.pts/b.cost:null;
+        b.rate=costPerPoint(b.cost,b.pts);
         b.from=rounds.find(x=>x.w===b.w-1)?.teams.find(t=>!t.safe&&t.roster.has(b.id))?.r;
       }
-      const row=b=>[sub(name(b.id),names[b.r]+(b.from?' from '+names[b.from]:'')+' · W'+b.w),Number.isFinite(b.cost)?money(b.cost):'—',b.starts,b.starts?num(b.pts):'—',rateText(b.rate),num(b.rate==null?null:b.rate*1000)];
-      const fields=['Player / buyer','Bid','Starts','Pts','Pts/$','Pts/$1k'];
-      const paid=buys.filter(b=>b.cost>0).sort((a,b)=>(b.rate??-Infinity)-(a.rate??-Infinity)||b.cost-a.cost);
+      const row=b=>[sub(name(b.id),names[b.r]+(b.from?' from '+names[b.from]:'')+' · W'+b.w),Number.isFinite(b.cost)?money(b.cost):'—',b.starts,b.starts?num(b.pts):'—',rateText(b.rate)];
+      const fields=['Player / buyer','Bid','Starts','Pts','$/pt'];
+      const paid=buys.filter(b=>b.cost>0).sort((a,b)=>(a.rate??Infinity)-(b.rate??Infinity)||b.cost-a.cost);
       const free=buys.filter(b=>b.cost===0).sort((a,b)=>b.pts-a.pts);
       html+=paid.length?table(fields,paid.map(row)):'<p>No paid pickups reported.</p>';
-      if(paid.length)html+=detail('FAAB return by manager',table(['Buyer','Spent','Starts','Pts','Pts/$'],Object.entries(names).map(([id,n])=>{
+      if(paid.length)html+=detail('FAAB cost per point by manager',table(['Buyer','Spent','Starts','Pts','$/pt'],Object.entries(names).map(([id,n])=>{
         const a=paid.filter(b=>b.r===+id),cost=sum(a.map(b=>b.cost)),pts=sum(a.map(b=>b.pts)),starts=sum(a.map(b=>b.starts));
-        return {cost,rate:starts?pts/cost:null,row:[n,money(cost),starts,num(pts),rateText(starts?pts/cost:null)]};
-      }).filter(x=>x.cost).sort((a,b)=>(b.rate??-Infinity)-(a.rate??-Infinity)).map(x=>x.row)));
+        return {cost,rate:costPerPoint(cost,pts),row:[n,money(cost),starts,num(pts),rateText(costPerPoint(cost,pts))]};
+      }).filter(x=>x.cost).sort((a,b)=>(a.rate??Infinity)-(b.rate??Infinity)).map(x=>x.row)));
       if(free.length)html+=detail('Free pickups · '+free.length,table(fields.slice(0,4),free.map(b=>row(b).slice(0,4))));
       const missing=buys.filter(b=>!Number.isFinite(b.cost));
       if(missing.length)html+=detail('Bid unavailable · '+missing.length,table(fields,missing.map(row)));
-      html+='<p>Purchases through Week '+now+' · scoring through Week '+last+'. A dash means no completed start or unavailable data. Manager totals include all paid bids, even for players who sat. Prior owners are shown when matched to the previous week’s eliminated roster.</p>';
+      html+='<p>Purchases through Week '+now+' · scoring through Week '+last+'. Cost per point is blank (—) until net starter points are positive and the bid is known. Manager totals include all paid bids, even for players who sat. Prior owners are shown when matched to the previous week’s eliminated roster.</p>';
     }catch{html+='<p class="warn">Sleeper transaction history is unavailable. Reload to retry.</p>'}
     root.innerHTML=html;
   }
