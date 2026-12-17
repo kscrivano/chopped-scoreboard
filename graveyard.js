@@ -8,6 +8,14 @@
   };
   const css = document.createElement('style');
   css.textContent = `
+    .burial{background:linear-gradient(#263c36,#496454 94%,#263c36 94%);border-radius:14px;padding:22px 3% 18px;margin-bottom:24px;text-align:center}
+    .burial h2{color:#faf4df;font: bold 26px Georgia;margin:0 0 18px}
+    .plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 2%}
+    .plots article{background:linear-gradient(110deg,#e8e7de,#c4c6bd);color:#253632;border-radius:50% 50% 3px 3px / 34px 34px 3px 3px;padding:22px 3px 14px;box-shadow:inset 0 0 0 4px #ffffff42,0 5px #91988e,0 9px #213a31;line-height:1.5;font-size:13px}
+    .plots strong,.plots b,.plots em{display:block;font-family:Georgia,serif}
+    .plots strong{font-size:22px}.plots b{font-size:16px}.plots em{margin:10px 7% 2px;border-top:1px solid #849389;padding-top:7px}
+    @media(max-width:760px){.plots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
     #chopped-extras{margin:32px auto;color:#eee9d8}
     .memorial{background:#25382e;border-radius:14px;overflow:hidden;border:1px solid #405546}
     .memorial header{padding:16px 20px;border:0;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -25,16 +33,21 @@
     .memorial [hidden]{display:none!important}
   `;
   document.head.append(css);
-  host.innerHTML = `<section class="memorial"><header><h2>Pay respects</h2><div class="hud" hidden><span></span><div class="shells" aria-hidden="true"></div></div></header>
-    <canvas aria-label="Memorial field with gravestones for Shane, Austin and Nathan"></canvas>
-    <div class="foot"><button type="button" class="start">Pay respects</button><span class="message" role="status"></span></div>
+  const graves = [
+    ['Shane',11,'115.89','Michael Mayer','1.90'],
+    ['Austin',12,'104.49','Colston Loveland','0.00'],
+    ['Nathan',13,'120.20','Jayden Daniels','0.40'],
+    ['Doug',14,'140.58','Tee Higgins','6.10']
+  ];
+  host.innerHTML = `<section class="burial"><h2>The Graveyard</h2><div class="plots">${graves.map(([name,leg,total,player,pts])=>`<article><small>R.I.P.</small><strong>${name}</strong>Out in Week ${leg}<br>${total} pts<em>Cause of death</em><b>${player}</b>${pts} pts</article>`).join('')}</div></section><section class="memorial"><header><h2>Chopped Arcade</h2><div class="hud" hidden><span></span><div class="shells" aria-hidden="true"></div></div></header>
+    <canvas aria-label="Arcade field with flying birds"></canvas>
+    <div class="foot"><button type="button" class="start">Start round</button><span class="message" role="status"></span></div>
     <section class="results" hidden><h3>League leaderboard</h3><form hidden><label>Name <input required maxlength="24" autocomplete="nickname"></label><button>Save score</button></form>
     <div class="notice" role="status"></div><ol></ol></section></section>`;
   const el = s => host.querySelector(s);
   const canvas = el('canvas'), ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const names = ['Shane', 'Austin', 'Nathan'];
-  let mode = 'idle', shells = 10, score = 0, damage = [0,0,0], birds = [], effects = [];
+  let mode = 'idle', shells = 10, score = 0,  birds = [], effects = [];
   let width = 680, height = 300, elapsed = 0, waveAt = 0, last = 0, frame = 0, sound;
   let round = 0, handle = memory.get('name'), keyboard = false, aim = {x:0,y:0};
   let entries = {}, pendingSave = false;
@@ -49,22 +62,6 @@
   const rect = (x,y,w,h,color) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
   function polygon(points,color) {
     ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
-  }
-  function stone(i) {
-    const w = Math.min(76,width*.19), h = 52;
-    return {x:width*(.23+i*.27),y:height*.86,w,h};
-  }
-  function drawStone(i) {
-    const {x,y,w,h}=stone(i);
-    ctx.save();ctx.translate(x,y);if(damage[i]>=3)ctx.rotate(i===1?-.15:.15);
-    rect(-w*.56,-5,w*1.12,8,'#505e50');
-    polygon([[-w/2,0],[-w/2,-h+10],[-w/2+10,-h],[w/2-10,-h],[w/2,-h+10],[w/2,0]],'#a7a998');
-    rect(-w/2,-h+12,3,h-12,'#c3c4ae');rect(w/2-4,-h+12,4,h-12,'#798677');
-    ctx.textAlign='center';ctx.fillStyle='#394b41';ctx.font='10px Georgia';ctx.fillText('R.I.P.',0,-32);
-    ctx.font='bold 12px Georgia';ctx.fillText(names[i].toUpperCase(),0,-15);
-    if(damage[i])polygon([[w/2-11,-h+4],[w/2,-h+8],[w/2,-h+18],[w/2-8,-h+14]],'#526756');
-    if(damage[i]>=2){ctx.strokeStyle='#4e5b50';ctx.beginPath();ctx.moveTo(w/2-8,-h+12);ctx.lineTo(w/2-19,-32);ctx.lineTo(w/2-13,-27);ctx.lineTo(w/2-21,-18);ctx.stroke()}
-    ctx.restore();
   }
   function drawBird(b) {
     const y = birdY(b), flap = Math.sin(elapsed*12+b.phase)>0 ? -9 : 6;
@@ -81,7 +78,7 @@
     for(let i=0;i<22;i++){const x=width*i/21,y=height*.71,h=14+(i*17%29);if(i%8<4)polygon([[x-h*.35,y],[x,y-h],[x+h*.35,y]],'#667c68')}
     rect(0,height*.71,width,height*.29,'#87956b');
     for(let i=0;i<85;i++){let x=(i*137.7)%width,y=height*(.73+((i*47)%26)/100);rect(x,y,3+i%5,1,'#71825f')}
-    names.forEach((_,i)=>drawStone(i));birds.forEach(drawBird);
+    birds.forEach(drawBird);
     for(const e of effects){const age=elapsed-e.t;ctx.globalAlpha=Math.max(0,1-age/.55);ctx.strokeStyle='#fff2cc';ctx.beginPath();ctx.arc(e.x,e.y,9+age*55,0,Math.PI*2);ctx.stroke();
       if(e.hits){ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('×'+e.hits,e.x,e.y-13-age*20)}}
     ctx.globalAlpha=1;
@@ -116,7 +113,7 @@
   }
   async function start() {
     if(mode==='play'||pendingSave)return;
-    mode='play';round++;shells=10;score=0;damage=[0,0,0];birds=[];effects=[];elapsed=0;last=0;keyboard=false;waveAt=2.3;
+    mode='play';round++;shells=10;score=0;birds=[];effects=[];elapsed=0;last=0;keyboard=false;waveAt=2.3;
     aim={x:width/2,y:height*.35};el('.results').hidden=true;el('.start').hidden=true;el('.hud').hidden=false;hud();
     canvas.tabIndex=0;canvas.classList.add('active');canvas.focus({preventScroll:true});
     canvas.setAttribute('aria-label','Tap the birds or use arrow keys to aim and Space to fire.');
@@ -130,7 +127,6 @@
     if(mode!=='play')return;
     const before=birds.length;birds=birds.filter(b=>Math.hypot(b.x-x,birdY(b)-y)>24);
     const hits=before-birds.length;score+=hits;shells--;
-    names.forEach((_,i)=>{const s=stone(i);if(Math.abs(x-s.x)<=s.w/2 && y>=s.y-s.h && y<=s.y+3)damage[i]=Math.min(3,damage[i]+1)});
     effects.push({x,y,t:elapsed,hits});tone(105,32,.1);hud();draw();
     if(shells===0)finish();
   }
@@ -172,8 +168,8 @@
   }
   function finish() {
     mode='done';birds=[];canvas.classList.remove('active');canvas.tabIndex=-1;
-    el('.message').textContent='You paid your respects. '+score+(score===1?' bird was':' birds were')+' harmed.';
-    el('.start').textContent='Pay respects again';el('.start').hidden=false;el('.results').hidden=false;
+    el('.message').textContent='Round over. '+score+(score===1?' bird was':' birds were')+' harmed.';
+    el('.start').textContent='Play again';el('.start').hidden=false;el('.results').hidden=false;
     el('.notice').textContent='';form.hidden=Boolean(handle);const token=round;list();
     if(handle)save(handle);else loadBoard(token).catch(()=>{if(token===round)el('.notice').textContent='Leaderboard unavailable.'});
   }
