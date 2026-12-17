@@ -212,6 +212,8 @@
   const detail=(title,html)=>'<details><summary>'+title+'</summary>'+html+'</details>';
   const sum=a=>a.reduce((s,x)=>s+x,0), avg=a=>a.length?sum(a)/a.length:null;
   const num=x=>x==null?'—':x.toFixed(2);
+  const rateText=x=>x==null?'—':x===0?'0.00':String(+x.toPrecision(4));
+  const money=x=>'$'+x.toLocaleString('en-US');
   const base='https://api.sleeper.app/v1/league/'+league;
   const cached=new Map();
   function once(url){
@@ -307,12 +309,16 @@
     html+=table(['Manager','Unused','Best option','Bonus pts'],options.map(x=>[names[x.r],x.left.length,x.top.length?name(x.top[0].id):'—',x.top.length?num(x.value):'—']));
     html+='<p>Based on average corrected points in completed weeks with a recorded score while rostered anywhere in the league. Byes are skipped. No adjustment for injuries or future matchups. Players without data are unranked.</p>';
     for(const x of options)html+=detail(names[x.r]+' · '+x.left.length+' options left',table(['Roster rank','Weeks','Avg. pts','Captain'],x.list.map((p,i)=>[sub((p.ppg==null?'':(i+1)+'. ')+name(p.id),esc(byId[p.id]?.pos||samplePlayers[p.id]?.pos||'')),history[p.id]?.length||0,num(p.ppg),p.burned?'Used':picks[now]?.[x.r]===p.id?'Picked W'+now:x.top.includes(p)?'Top '+slots:'Unused'])));
-    html+='<h2 style="margin-top:30px">Inheritance tracker</h2><p>Completed pickups since Week 11. Only starter points for the buyer count, including eligible WR tackles and excluding captain bonuses. Ranked by points per FAAB dollar.</p>';
+    html+='<h2 style="margin-top:30px">Inheritance tracker</h2><p>Completed pickups since Week 11. Only starter points for the buyer count, including eligible WR tackles and excluding captain bonuses. Ranked by points per FAAB dollar. The last column shows the same return per $1,000. Weeks start Tuesday at midnight Pacific.</p>';
     try{
-      const tx=(await Promise.all([...weeks,now].filter((w,i,a)=>a.indexOf(w)===i).map(async w=>{
+      const tx=(await Promise.all([10,...weeks,now].filter((w,i,a)=>a.indexOf(w)===i).map(async w=>{
         const list=await get(base+'/transactions/'+w);
         if(!Array.isArray(list))throw Error();
-        return list.map(t=>({...t,w}));
+        return list.map(t=>{
+          const stamp=Number(t.status_updated||t.created);
+          const leg=stamp?14+Math.floor((stamp-Date.UTC(2026,11,8,8))/604800000):w;
+          return {...t,w:leg};
+        }).filter(t=>t.w>=11&&t.w<=now);
       }))).flat().filter(t=>t.status==='complete').sort((a,b)=>(a.status_updated||a.created)-(b.status_updated||b.created));
       const buys=[],open=new Map(),seenTx=new Set();
       for(const t of tx){
@@ -340,14 +346,14 @@
         b.rate=b.cost>0&&b.starts?b.pts/b.cost:null;
         b.from=rounds.find(x=>x.w===b.w-1)?.teams.find(t=>!t.safe&&t.roster.has(b.id))?.r;
       }
-      const row=b=>[sub(name(b.id),names[b.r]+(b.from?' from '+names[b.from]:'')+' · W'+b.w),Number.isFinite(b.cost)?'$'+b.cost:'—',b.starts,b.starts?num(b.pts):'—',num(b.rate)];
-      const fields=['Player / buyer','Bid','Starts','Pts','Pts/$'];
+      const row=b=>[sub(name(b.id),names[b.r]+(b.from?' from '+names[b.from]:'')+' · W'+b.w),Number.isFinite(b.cost)?money(b.cost):'—',b.starts,b.starts?num(b.pts):'—',rateText(b.rate),num(b.rate==null?null:b.rate*1000)];
+      const fields=['Player / buyer','Bid','Starts','Pts','Pts/$','Pts/$1k'];
       const paid=buys.filter(b=>b.cost>0).sort((a,b)=>(b.rate??-Infinity)-(a.rate??-Infinity)||b.cost-a.cost);
       const free=buys.filter(b=>b.cost===0).sort((a,b)=>b.pts-a.pts);
       html+=paid.length?table(fields,paid.map(row)):'<p>No paid pickups reported.</p>';
       if(paid.length)html+=detail('FAAB return by manager',table(['Buyer','Spent','Starts','Pts','Pts/$'],Object.entries(names).map(([id,n])=>{
         const a=paid.filter(b=>b.r===+id),cost=sum(a.map(b=>b.cost)),pts=sum(a.map(b=>b.pts)),starts=sum(a.map(b=>b.starts));
-        return {cost,rate:starts?pts/cost:null,row:[n,'$'+cost,starts,num(pts),num(starts?pts/cost:null)]};
+        return {cost,rate:starts?pts/cost:null,row:[n,money(cost),starts,num(pts),rateText(starts?pts/cost:null)]};
       }).filter(x=>x.cost).sort((a,b)=>(b.rate??-Infinity)-(a.rate??-Infinity)).map(x=>x.row)));
       if(free.length)html+=detail('Free pickups · '+free.length,table(fields.slice(0,4),free.map(b=>row(b).slice(0,4))));
       const missing=buys.filter(b=>!Number.isFinite(b.cost));
