@@ -96,7 +96,7 @@
       if(teams.length!==9-out.size||(!known[w]&&teams[0].total===teams[1].total))throw Error('Unresolved elimination');
       const lost=known[w]||teams[0].r;
       out.add(lost);
-      rounds.push({w,teams});
+      rounds.push({w,teams,lost});
     }
     const active=rosters.filter(r=>names[r.roster_id]&&!out.has(+r.roster_id));
     const ids=active.flatMap(r=>r.players||[]);
@@ -139,7 +139,8 @@
           if(team?.ids.includes(b.id)){b.starts++;b.pts+=team.points[b.id]??0}
         }
         b.rate=costPerPoint(b.cost,b.pts);
-        b.from=rounds.find(x=>x.w===b.w-1)?.teams.find(t=>!t.safe&&t.roster.has(b.id))?.r;
+        const prev=rounds.find(x=>x.w===b.w-1);
+        b.from=prev?.teams.find(t=>t.r===prev.lost&&t.r!==b.r&&t.roster.has(b.id))?.r;
       }
       const row=b=>[sub(name(b.id),names[b.r]+(b.from?' from '+names[b.from]:'')+' · W'+b.w),Number.isFinite(b.cost)?money(b.cost):'—',b.starts,b.starts?num(b.pts):'—',rateText(b.rate)];
       const fields=['Player / buyer','Bid','Starts','Pts','$/pt'];
