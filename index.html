@@ -140,6 +140,18 @@ h2,#chopped-extras h2{font-size:25px}#standings{margin-top:22px}.summary{gap:5px
 }
 @media(max-width:580px){.switcher{width:100%;order:3}.switcher button{flex:1}.hero .metric:first-child{padding-left:0}.race{--pad:56px}.identity{padding:11px 0}.readout small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.intro .tower{animation:none}}
+.race .tower svg{display:block;width:100%;height:100%;overflow:visible}
+.race .tower{width:75%;left:12.5%;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tone) 22%,transparent))}
+.lane[data-pick="5"] .tower{filter:drop-shadow(0 0 15px #9d43ffaa)}
+.race .readout{bottom:calc(var(--level) + 10px);white-space:nowrap;overflow:visible}
+.race .readout strong{line-height:1.28;position:relative;white-space:nowrap}
+.race .readout sup{font-size:10px;top:0;right:2px}
+.identity .standingName{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.35}
+.race .identity .positionBadge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:2.2em;min-height:1.85em;padding:2px 4px;border:1px solid currentColor;border-radius:7px;color:var(--tone);font:800 13px/1.3 Arial,sans-serif;letter-spacing:0;background:#10151c;white-space:nowrap}
+.lane[data-low="true"] .delta{color:#ff8979}
+.race .lane:focus-visible{outline:2px solid var(--tone)}
+@media(max-width:820px){.identity .standingName{flex-direction:column;gap:4px}.race .identity .positionBadge{font-size:12px}.race .readout sup{right:0;top:-6px}.race .readout strong{font-size:clamp(13px,3.6vw,21px)}.race{--pad:68px}}
+@media(min-width:821px){.crowd .identity .standingName{flex-direction:column}.race .readout sup{right:auto;margin-left:1px}}
 </style><body><main id="home">
 <div class="mast"><a href="#home" class="brand" aria-label="Chopped II home"><svg viewBox="0 0 36 30" width="33" aria-hidden="true"><path fill="currentColor" d="M10 1H21L11 29H0ZM25 1H36L26 29H15Z"/></svg> CHOPPED II</a><div class="links"><a href="#standings">Standings</a><a href="#captains">Captains</a><a href="#chopped-extras">Graveyard</a><a href="#waivers">Inheritance</a></div></div>
 <header class="hero">
@@ -306,6 +318,50 @@ async function loadProjections(season,leg,settings){
  if(es.status==='fulfilled'&&Array.isArray(es.value?.events))for(const e of es.value.events){if(Number(e.week?.number??es.value.week?.number)!==Number(leg))continue;const c=e.competitions?.[0],teams=c?.competitors?.map(x=>teamKey(x.team?.abbreviation));if(teams?.length!==2)continue;for(let i=0;i<2;i++)clockGames[teams[i]]={opponent:teams[1-i],away:c.competitors[i].homeAway==='away',date:c.date||e.date,status:c.status||e.status};}
 }
 let chosen=null,chartWeek=0,modeChoice='auto',previewRun=0;
+function skyline(id){
+  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+  const rect=(x,y,w,h,color)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>';
+  const gradient=(key,colors,axis='x')=>'<linearGradient id="'+key+'" x2="'+(axis==='x'?1:0)+'" y2="'+(axis==='y'?1:0)+'">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+  let art='';
+  if(id===1){
+    art=gradient('spectrum',['#ff445b','#ff9b27','#fff860','#42f599','#34b8ff','#7866ff','#ed61ff'])+
+    '<path fill="url(#spectrum)" d="M11 240V26H22V13H35V5H65V13H78V26H89V240Z"/>'+
+    repeat(7,i=>rect(12+i*11,27,1,213,'#10162977'))+
+    repeat(23,i=>rect(11,31+i*9,78,3,'#101122bc')+rect(11,30+i*9,78,1,'#ffffff88'))+
+    '<path d="M50 0V240M22 14V240M78 14V240" stroke="#fff" opacity=".65" stroke-width="1.6"/><path d="M12 90L88 37V51L12 104ZM12 171L88 118V132L12 185Z" fill="#ffffff30"/>';
+  }else if(id===8){
+    art='<path d="M50 0L54 20H46Z" fill="#ffde89"/>'+rect(46,13,8,220,'#943929')+
+    repeat(5,i=>{
+      const w=22+i*5,y=17+i*44;
+      return '<g transform="translate(50 '+y+')">'+rect(-w+6,12,2*w-12,39,'#9d3024')+rect(-w+9,20,2*w-18,30,'#36191a')+
+      repeat(5,k=>rect((k-2)*(w-10)/2-1.3,21,2.6,28,'#ed9c4e'))+
+      rect(-5,24,10,17,'#ffcd62')+rect(-.6,24,1.2,17,'#9f4028')+
+      '<path d="M-10 0 Q-'+w*.7+' 15 -'+(w+6)+' 7 Q-'+w+' 22 0 21 Q'+w+' 22 '+(w+6)+' 7 Q'+w*.7+' 15 10 0Z" fill="#258075" stroke="#ffd584" stroke-width="1.8"/>'+
+      '<path d="M-'+w+' 14Q0 21 '+w+' 14M-10 0H10" fill="none" stroke="#163e40" stroke-width="2"/>'+
+      rect(-w+3,39,2*w-6,2,'#ffc566')+'</g>';
+    })+rect(5,233,90,7,'#b66437');
+  }else if(id===5){
+    art=gradient('pulse',['#b404ff00','#7800ff45','#9a3bff','#f7c8ff','#fff','#f7c8ff','#9a3bff','#7800ff45','#b404ff00'])+
+    rect(5,0,90,227,'url(#pulse)')+repeat(15,i=>rect(18+(i*37)%63,6+(i*53)%210,.8,10+i%6,'#eccaff99'))+
+    repeat(4,i=>'<ellipse cx="50" cy="'+(26+54*i)+'" rx="'+(20+i*5)+'" ry="6" stroke="#ecbcff" stroke-width="1.2" fill="none"/>')+
+    '<path d="M6 240V225L22 213H78L94 225V240Z" fill="#392556" stroke="#925af4"/><ellipse cx="50" cy="219" rx="33" ry="7" fill="#e7afff"/><ellipse cx="50" cy="217" rx="21" ry="4" fill="white"/>';
+  }else if(id===9){
+    art='<path d="M7 240V20H15V13H38V23L48 19L59 27V11H72V17H89V240Z" fill="#8e7763"/><path d="M16 13V3H32V13M63 12V0M69 10V6H82V16" stroke="#c1ab83" stroke-width="2" fill="none"/>'+
+    repeat(9,i=>rect(6,27+i*22,85,3,'#4c4943')+repeat(4,k=>{
+      const x=12+k*19,y=32+i*22;
+      return rect(x,y,13,14,(i*7+k)%8===0?'#ffb34d':'#211f22')+((i+k)%3===0?'<path d="M'+x+' '+y+'l13 14m-13 -1l13 -11" stroke="#b18c59" stroke-width="3"/>':rect(x+5,y,1,14,'#605c50'));
+    }))+
+    '<path d="M35 24L41 48L35 63L45 84L42 100M78 136L69 153L74 170L66 182" stroke="#332e29" fill="none" stroke-width="2"/><path d="M5 184Q25 168 46 188T90 182" stroke="#272524" fill="none"/>'+
+    repeat(5,i=>rect(13+i*14,180+(i%2)*4,8,11,['#65a4be','#ded3b4','#a84835'][i%3]))+
+    '<path d="M0 240L19 210L40 240H0M19 210H41L61 240H40Z" fill="#4586ab" stroke="#91bfd4"/><path d="M7 240L19 217L28 240Z" fill="#172535"/><path d="M56 240L73 219L97 240Z" fill="#ce7a39"/>';
+  }else if(id===7){
+    art=gradient('steel',['#375572','#c7efff','#569ad5','#25415b','#9edaff'])+
+    '<path fill="url(#steel)" d="M8 240V107H17V65H26V41H37V25L50 6L63 25V41H74V65H83V107H92V240Z"/>'+
+    repeat(11,i=>{const y=[110,70,46,44,27,1,27,44,46,70,110][i];return rect(13+i*7,y,4,240-y,'#132d47')+repeat(Math.floor((236-y)/9),k=>rect(13+i*7,y+k*9,4,4,k%4?'#64bafa':'#fff1a5'))})+
+    '<path d="M50 0V240M26 41L50 60L74 41M17 65L50 91L83 65M8 107L50 140L92 107" stroke="#deefff" fill="none" stroke-width="2"/>';
+  }else return '<span class="face"></span><span class="facet"></span><span class="lid"></span>';
+  return '<svg viewBox="0 0 100 240" preserveAspectRatio="none" focusable="false" aria-hidden="true">'+art+'</svg>';
+}
 function race(out,complete,c){
   if(!out.length){$('board').innerHTML="";$('summary').textContent="No standings available";return}
   if(chartWeek!==week){chartWeek=week;chosen=null;modeChoice='auto'}
@@ -347,16 +403,14 @@ function race(out,complete,c){
   const selected=rows.find(t=>t.m.roster_id===chosen);
   const strip=rows.map((t,i)=>{
     const id=t.m.roster_id,v=val(t),pos=rank(t),risk=showCut&&t===low;
-    const hue=risk?'#ff745f':hues[Math.max(0,(pos||i+1)-1)%hues.length];
+    const hue=({1:'#72ffd5',5:'#d69aff',7:'#8eceff',8:'#ffc663',9:'#e4ba8d'})[id]||hues[i%hues.length];
     const live=t.ps.filter(p=>gameInfo(p).state==='in').length;
     const remain=t.ps.filter(p=>gameInfo(p).state==='pre').length;
     const badge=v==null?'—':risk?'OUTSIDE':showCut?(v===cutoff?'CUT LINE':'+'+fmt(v-cutoff)):pos===1&&!tied?'LEADER':'';
     const alt=predicted?fmt(t.total)+' now':t.forecast==null?'Est. —':fmt(t.forecast)+' est.'+(t.partial?'*':'');
-    return `<button type="button" class="lane" data-pick="${id}" aria-expanded="${selected===t}" aria-controls="lineup" aria-label="${label(t)}, ${predicted?'projected':'current'} ${v==null?'unavailable':fmt(v)}, show lineup" style="--tone:${hue};--level:${height(v)}%;--delay:${i*55}ms">
-      <span class="plot"><span class="tower"><span class="face"></span><span class="facet"></span><span class="lid"></span>
-      <span class="place">${pos==null?'–':String(pos).padStart(2,'0')}</span></span>
-      <span class="readout"><strong>${v==null?'—':fmt(v)}${predicted&&t.partial?'<sup>*</sup>':''}</strong><small>${alt}</small></span></span>
-      <span class="identity"><b>${label(t)}</b><span class="captainRow">${esc(t.cp?.p.name?.split(" ").filter(x=>!['Jr.','III','II'].includes(x)).at(-1)||'Pending')}</span><span class="activity">${live?live+' live · ':''}${remain?remain+' left':status==='Final'?'Final':live?'':'—'}</span>
+    return `<button type="button" class="lane" data-low="${risk}" data-pick="${id}" aria-expanded="${selected===t}" aria-controls="lineup" aria-label="${label(t)}, rank ${pos??'unavailable'}, ${predicted?'projected':'current'} ${v==null?'unavailable':fmt(v)}, show lineup" style="--tone:${hue};--level:${height(v)}%;--delay:${i*55}ms">
+      <span class="plot"><span class="tower">${skyline(id)}</span><span class="readout"><strong>${v==null?'—':fmt(v)}${predicted&&t.partial?'<sup>*</sup>':''}</strong><small>${alt}</small></span></span>
+      <span class="identity"><span class="standingName"><span class="positionBadge">${pos==null?'–':String(pos).padStart(2,'0')}</span><b>${label(t)}</b></span><span class="captainRow">${esc(t.cp?.p.name?.split(" ").filter(x=>!['Jr.','III','II'].includes(x)).at(-1)||'Pending')}</span><span class="activity">${live?live+' live · ':''}${remain?remain+' left':status==='Final'?'Final':live?'':'—'}</span>
       <span class="delta">${risk?'−'+fmt(cutoff-v):badge}</span><span class="lineupLink">${selected===t?'Close −':'Lineup +'}</span></span></button>`;
   }).join('');
   $('board').innerHTML=`<section class="arena ${firstRun?'intro':''}" aria-label="Score comparison">
