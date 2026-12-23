@@ -221,7 +221,7 @@ button.primary:hover{background:#e7f9ff}
 @media(max-width:480px){#burned li :is(.capEligible,.capBench,.capUsed){grid-template-columns:1fr;gap:2px}}
 
 </style><body><main id="home">
-<div class="mast"><a href="#home" class="brand" aria-label="Chopped II home"><svg viewBox="0 0 36 30" width="33" aria-hidden="true"><path fill="currentColor" d="M10 1H21L11 29H0ZM25 1H36L26 29H15Z"/></svg> CHOPPED II</a><div class="links"><a href="#standings">Standings</a><a href="#captains">Captains</a><a href="#chopped-extras">Graveyard</a><a href="#waivers">Inheritance</a></div></div>
+<div class="mast"><a href="#home" class="brand" aria-label="Chopped II home"><svg viewBox="0 0 36 30" width="33" aria-hidden="true"><path fill="currentColor" d="M10 1H21L11 29H0ZM25 1H36L26 29H15Z"/></svg> CHOPPED II</a><div class="links"><a href="#standings">Standings</a><a href="#captains">Captains</a><a href="#chopped-extras">Graveyard</a></div></div>
 <header class="hero">
 <svg class="ball" viewBox="0 0 480 240" aria-hidden="true">
 <defs><pattern id="ticks" width="14" height="9" patternUnits="userSpaceOnUse"><path d="M1 0V6" stroke="#baff48"/></pattern><linearGradient id="shine" x2="0.8" y2="1"><stop stop-color="#ddff86"/><stop offset=".55" stop-color="#a6ef32"/><stop offset="1" stop-color="#547d21"/></linearGradient></defs>
@@ -469,7 +469,7 @@ $('sort').onchange=render;$('refresh').onclick=refresh;$('week').onchange=refres
 
 </script>
 
-<script src="./graveyard.js?v=leg16-frost"></script>
+<script src="./graveyard.js?v=leg16-graves-only"></script>
 
-<script>document.querySelector('a[href="#captains"]').addEventListener('click',()=>{document.getElementById('captains').open=true});document.querySelector('#chopped-extras .ledger')?.setAttribute('id','waivers');</script></body>
+<script>document.querySelector('a[href="#captains"]').addEventListener('click',()=>{document.getElementById('captains').open=true});</script></body>
 </html>
