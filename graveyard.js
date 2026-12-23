@@ -18,7 +18,8 @@
     ['Shane',11,'115.89','Michael Mayer','1.90'],
     ['Austin',12,'104.49','Colston Loveland','0.00'],
     ['Nathan',13,'120.20','Jayden Daniels','0.40'],
-    ['Doug',14,'140.58','Tee Higgins','6.10']
+    ['Doug',14,'140.58','Tee Higgins','6.10'],
+    ['Nick',15,'150.99','Drake London','0.00']
   ];
   host.innerHTML = `<section class="burial"><h2>The Graveyard</h2><div class="plots">${graves.map(([name,leg,total,player,pts])=>`<article><small>R.I.P.</small><strong>${name}</strong>Out in Week ${leg}<br>${total} pts<em>Cause of death</em><b>${player}</b>${pts} pts</article>`).join('')}</div></section>`; 
   const root=document.createElement('section');
@@ -59,7 +60,7 @@
     const now=currentScoreboardLeg(),last=Date.now()>=Date.UTC(2027,0,12,8)?18:now-1;
     const weeks=Array.from({length:last-10},(_,i)=>11+i);
     const [rosters,config,picks]=await Promise.all([get(base+'/rosters'),once(base),get('./captains.json')]);
-    const known={11:4,12:3,13:6,14:2},out=new Set(),byId={},rounds=[];
+    const known={11:4,12:3,13:6,14:2,15:9},out=new Set(),byId={},rounds=[];
     const name=id=>esc(byId[id]?.name||samplePlayers[id]?.name||('Player '+id));
     if(+config.scoring_settings.idp_tkl!==20)throw Error('Tackle rules changed');
     const data=await Promise.all(weeks.map(async w=>{
