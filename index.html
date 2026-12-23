@@ -220,7 +220,7 @@ button.primary:hover{background:#e7f9ff}
 }
 @media(max-width:480px){#burned li :is(.capEligible,.capBench,.capUsed){grid-template-columns:1fr;gap:2px}}
 
-</style><link rel="stylesheet" href="./architect.css?v=2"><link rel="stylesheet" href="./quiz.css?v=2"><body><main id="home">
+</style><link rel="stylesheet" href="./architect.css?v=3"><link rel="stylesheet" href="./quiz.css?v=2"><body><main id="home">
 <div class="mast"><a href="#home" class="brand" aria-label="Chopped II home"><svg viewBox="0 0 36 30" width="33" aria-hidden="true"><path fill="currentColor" d="M10 1H21L11 29H0ZM25 1H36L26 29H15Z"/></svg> CHOPPED II</a><div class="links"><a href="#standings">Standings</a><a href="#captains">Captains</a><a href="#chopped-extras">Graveyard</a><a class="quiz-nav" href="#quiz-promo">Quiz</a></div></div>
 <header class="hero"><div class="heroText"><div><small>FANTASY FOOTBALL / 2026</small><h1>Chopped <i>II</i></h1></div><div class="metrics" id="metrics"></div></div></header>
 <div class="bar" id="standings"><h2>Standings</h2><span id="phase"></span><div id="score-mode" class="score-switch" role="group" aria-label="Score view"><button type="button" data-mode="total" aria-pressed="false">Current</button><button type="button" data-mode="projected" aria-pressed="true">Projected</button></div><nav><select aria-label="League leg" id="week"></select><button class="primary" id="refresh" aria-label="Refresh scores" title="Refresh scores"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 4v6h-6M20 10a8 8 0 1 0 0 5"/></svg></button></nav></div>
@@ -441,7 +441,7 @@ function race(out,complete,c){
   const ticks=Array.from({length:5},(_,j)=>'<div class="gridline" style="bottom:'+j*25+'%"><span>'+Number((max*j/4).toFixed(1))+'</span></div>').join('');
   const selected=rows.find(t=>t.m.roster_id===chosen);
   const strip=rows.map(t=>{
-    const id=t.m.roster_id,v=val(t),pos=rank(t),risk=showCut&&t===low;
+    const id=t.m.roster_id,v=val(t),pos=pre&&!predicted?null:rank(t),risk=showCut&&t===low;
     const top=Math.max(v??0,0),live=t.ps.filter(p=>gameInfo(p).state==='in').length,remain=t.ps.filter(p=>gameInfo(p).state==='pre').length;
     const badge=v==null?'—':risk?'−'+fmt(cutoff-v):showCut?(v===cutoff?'CUT LINE':'+'+fmt(v-cutoff)):pos===1&&!tied?'LEADER':'';
     const est=t.forecast==null?'—':fmt(t.forecast)+(t.partial?'*':'');

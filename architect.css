@@ -255,3 +255,10 @@ body{background:#f2f3f1}
  .identity b{font-size:16px}.identity .standingName{flex-direction:row;gap:3px}.race .identity .positionBadge{padding:2px 3px;font-size:8px}
  .captainRow{font-size:8px}.captainRow.has-captain{padding:2px 3px}.activity,.delta{font-size:10px}.lineupLink{font-size:10px}
 }
+/* Remove inherited beam roof and keep every plot on the same baseline. */
+.race .architecture.tower:after{clip-path:none;background:none;height:auto;transform:none}
+.race .lane.architecture-lane{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:stretch}
+.race .lane .plot{flex:0 0 var(--plot);width:100%;min-height:var(--plot)}
+.race .lane .identity{width:100%}
+.race .readout strong{background:none}
+#summary>div.waiting:last-child{background:#fff}
