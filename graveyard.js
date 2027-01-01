@@ -19,7 +19,9 @@
     ['Austin',12,'104.49','Colston Loveland','0.00'],
     ['Nathan',13,'120.20','Jayden Daniels','0.40'],
     ['Doug',14,'140.58','Tee Higgins','6.10'],
-    ['Nick',15,'150.99','Drake London','0.00']
+    ['Nick',15,'150.99','Drake London','0.00'],
+    ['Rob',16,null,null,null]
   ];
-  host.innerHTML = `<section class="burial"><h2>The Graveyard</h2><div class="plots">${graves.map(([name,leg,total,player,pts])=>`<article><small>R.I.P.</small><strong>${name}</strong>Out in Week ${leg}<br>${total} pts<em>Cause of death</em><b>${player}</b>${pts} pts</article>`).join('')}</div></section>`; 
+  host.innerHTML = `<section class="burial"><h2>The Graveyard</h2><div class="plots">${graves.map(([name,leg,total,player,pts])=>`<article><small>R.I.P.</small><strong>${name}</strong>Out in Week ${leg}<br>${total==null?'Result details pending':`${total} pts<em>Cause of death</em><b>${player}</b>${pts} pts`}</article>`).join('')}</div></section>`; 
 })();
+
